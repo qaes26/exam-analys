@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>امتحان مساق تحليل وتصميم نظم المعلومات - قيس جازي</title>
+    <!-- استيراد مكتبة Tailwind CSS للتنسيق العصري والمظهر الاحترافي -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- استيراد خط القاهرة لتناسق بصري وأكاديمي مريح للعين -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* تأثيرات الانتقال والتحجيم السلس */
+        .transition-all {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* محاكاة صفحة A4 مخصصة للاستعراض */
+        .paper-page {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+        /* لضمان مظهر جميل لحقول الإدخال في الطباعة والـ PDF */
+        input::placeholder, textarea::placeholder {
+            color: #94a3b8;
+            font-weight: normal;
+            font-size: 0.85rem;
+        }
+        /* نمط الخطوط المسطرة للكتابة اليدوية عند الطباعة */
+        .lined-paper {
+            background-image: linear-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 100% 2.2rem;
+            line-height: 2.2rem;
+        }
+        /* أنماط الطباعة المخصصة لإنتاج ملف PDF مثالي خالي من الأزرار والعناصر الرقمية */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11pt !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .paper-page {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            .page-break {
+                page-break-after: always;
+            }
+            .avoid-break {
+                page-break-inside: avoid;
+            }
+            /* إظهار قيم حقول الإدخال بشكل صريح وممتاز أثناء طباعة الـ PDF */
+            input {
+                border: none !important;
+                border-bottom: 1.5px solid #000000 !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+            /* إخفاء مربعات النص الرقمية بالكامل وإظهار أسطر التسطير الورقية بدلاً منها */
+            .digital-textarea {
+                display: none !important;
+            }
+            .print-lines-box {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- شريط الأدوات العلوي الرقمي (يختفي تماماً عند الطباعة لـ PDF) -->
+    <div class="bg-blue-950 text-white py-3 px-6 shadow-md no-print sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 text-blue-950 font-black px-2.5 py-1 rounded text-sm">
+                    PDF STYLE
+                </div>
+                <span class="text-xs font-semibold text-blue-200">الامتحان المقترح لسيناريوهات تحليل النظم (إعداد قيس جازي)</span>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <!-- اختيار طريقة العرض -->
+                <button onclick="toggleViewMode('digital')" id="btn-digital-mode" class="transition-all text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-800 text-white border border-blue-700">
+                    استعراض تفاعلي
+                </button>
+                <button onclick="toggleViewMode('print')" id="btn-print-mode" class="transition-all text-xs font-bold px-3 py-1.5 rounded-lg bg-transparent text-blue-200 hover:text-white">
+                    عرض الورقة الكاملة
+                </button>
+                
+                <!-- زر الطباعة للـ PDF المستدعى لـ window.print -->
+                <button onclick="triggerPrint()" class="transition-all flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-blue-950 text-xs font-black px-4 py-1.5 rounded-lg shadow">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-3a2 2 0 00-2-2H9a2 2 0 00-2 2v3a2 2 0 002 2zm0 0v-8a2 2 0 012-2h6a2 2 0 012 2v8M2 5h20"></path>
+                    </svg>
+                    <span>حفظ كـ PDF / طباعة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ورقة الامتحان الرسمية المنسقة مثل مستندات PDF المطبوعة -->
+    <div class="flex-grow max-w-[210mm] w-full mx-auto my-6 bg-white p-8 md:p-12 paper-page flex flex-col justify-between" id="printable-exam-sheet">
+        
+        <!-- الترويسة الأكاديمية الرسمية المعتمدة في الكليات الجامعية -->
+        <header class="border-4 border-double border-slate-900 p-4 mb-6">
+            <div class="grid grid-cols-3 items-center text-center text-xs md:text-sm font-bold text-slate-900 border-b border-slate-300 pb-4">
+                <div class="text-right space-y-1">
+                    <p>المادة: تحليل وتصميم نظم المعلومات</p>
+                    <p>مدرس المادة: د. فالح الحوري</p>
+                    <p>مستوى المساق: بكالوريوس</p>
+                </div>
+                <div class="space-y-1.5">
+                    <h1 class="text-base md:text-lg font-black tracking-wide text-blue-900">امتحان التقييم النهائي المقترح</h1>
+                    <p class="text-[10px] text-slate-500">الفصل الدراسي الثاني - 2026</p>
+                    <p class="text-xs bg-slate-100 inline-block px-3 py-0.5 rounded border border-slate-300 font-sans">العلامة الكلية: 20 علامة</p>
+                </div>
+                <div class="text-left space-y-1">
+                    <p>قسم نظم المعلومات الحاسوبية</p>
+                    <p class="text-blue-900 font-extrabold">إعداد وتصميم: قيس جازي</p>
+                    <p class="text-[10px] text-slate-500">الزمن المتاح: ساعتان</p>
+                </div>
+            </div>
+
+            <!-- جدول رصد الدرجات الأكاديمي المكتبي بعد ردف الأسئلة الإنشائية -->
+            <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-center border-collapse border border-slate-900 text-[10px] md:text-xs font-sans">
+                    <thead>
+                        <tr class="bg-slate-50">
+                            <th class="border border-slate-900 p-1 font-bold">القسم</th>
+                            <th class="border border-slate-900 p-1 font-bold" colspan="10">القسم الأول: أسئلة الاختيار من متعدد (10 علامات)</th>
+                            <th class="border border-slate-900 p-1 font-bold" colspan="4">القسم الثاني: مقالي (10 علامات)</th>
+                            <th class="border border-slate-900 p-1 font-bold" rowspan="2">المجموع الكلي</th>
+                        </tr>
+                        <tr class="bg-slate-50">
+                            <th class="border border-slate-900 p-1 font-bold">السؤال</th>
+                            <th class="border border-slate-900 p-1">س1</th>
+                            <th class="border border-slate-900 p-1">س2</th>
+                            <th class="border border-slate-900 p-1">س3</th>
+                            <th class="border border-slate-900 p-1">س4</th>
+                            <th class="border border-slate-900 p-1">س5</th>
+                            <th class="border border-slate-900 p-1">س6</th>
+                            <th class="border border-slate-900 p-1">س7</th>
+                            <th class="border border-slate-900 p-1">س8</th>
+                            <th class="border border-slate-900 p-1">س9</th>
+                            <th class="border border-slate-900 p-1">س10</th>
+                            <th class="border border-slate-900 p-1">س11</th>
+                            <th class="border border-slate-900 p-1">س12</th>
+                            <th class="border border-slate-900 p-1">س13</th>
+                            <th class="border border-slate-900 p-1">س14</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="border border-slate-900 p-1 font-bold bg-slate-50">العلامة</td>
+                            <td class="border border-slate-900 p-1" id="g-s1">-</td>
+                            <td class="border border-slate-900 p-1" id="g-s2">-</td>
+                            <td class="border border-slate-900 p-1" id="g-s3">-</td>
+                            <td class="border border-slate-900 p-1" id="g-s4">-</td>
+                            <td class="border border-slate-900 p-1" id="g-s5">-</td>
+                            <td class="border border-slate-900 p-1" id="g-s6">-</td>
+                            <td class="border border-slate-900 p-1" id="g-s7">-</td>
+                            <td class="border border-slate-900 p-1" id="g-s8">-</td>
+                            <td class="border border-slate-900 p-1" id="g-s9">-</td>
+                            <td class="border border-slate-900 p-1" id="g-s10">-</td>
+                            <td class="border border-slate-900 p-1 font-bold text-slate-500" id="g-s11">-</td>
+                            <td class="border border-slate-900 p-1 font-bold text-slate-500" id="g-s12">-</td>
+                            <td class="border border-slate-900 p-1 font-bold text-slate-500" id="g-s13">-</td>
+                            <td class="border border-slate-900 p-1 font-bold text-slate-500" id="g-s14">-</td>
+                            <td class="border border-slate-900 p-1 font-black bg-slate-100 text-blue-900 text-xs" id="g-total">0 / 20</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- بطاقة معلومات الطالب التفاعلية بالكامل وتدعم كيبورد الموبايل دون زووم تلقائي -->
+            <div class="mt-4 pt-3 border-t border-dashed border-slate-400 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-800">
+                <div class="flex items-center gap-1.5 w-full">
+                    <strong class="whitespace-nowrap text-slate-900">اسم الطالب:</strong>
+                    <input type="text" id="student-name-input" class="border-b-2 border-slate-300 focus:border-blue-900 focus:outline-none flex-grow bg-slate-50 hover:bg-slate-100 focus:bg-white text-blue-900 font-bold px-2 py-1 w-full text-[16px] md:text-sm rounded-t transition-all" placeholder="اكتب اسمك الثلاثي..." value="قيس جازي">
+                </div>
+                <div class="flex items-center gap-1.5 w-full">
+                    <strong class="whitespace-nowrap text-slate-900">الرقم الجامعي:</strong>
+                    <input type="text" id="student-id-input" class="border-b-2 border-slate-300 focus:border-blue-900 focus:outline-none flex-grow bg-slate-50 hover:bg-slate-100 focus:bg-white text-blue-900 font-bold px-2 py-1 w-full text-[16px] md:text-sm rounded-t transition-all" placeholder="اكتب رقمك الجامعي هنا...">
+                </div>
+                <div class="flex items-center gap-1.5 w-full">
+                    <strong class="whitespace-nowrap text-slate-900">شعبة المساق:</strong>
+                    <input type="text" id="student-section-input" class="border-b-2 border-slate-300 focus:border-blue-900 focus:outline-none flex-grow bg-slate-50 hover:bg-slate-100 focus:bg-white text-blue-900 font-bold px-2 py-1 w-full text-[16px] md:text-sm rounded-t transition-all" placeholder="شعبة رقم...">
+                </div>
+            </div>
+        </header>
+
+        <!-- التوجيهات العامة للامتحان -->
+        <div class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 p-3 rounded mb-6 text-right space-y-1">
+            <p class="font-bold text-slate-800">⚠️ تعليمات وإرشادات هامة للمتقدمين:</p>
+            <p>1. يتضمن هذا الامتحان قسمين: **القسم الأول** اختيار من متعدد (10 درجات)، و**القسم الثاني** أسئلة مقالية مبنية على سيناريوهات (10 درجات).</p>
+            <p>2. يرجى قراءة السيناريوهات بدقة بالغة وكتابة الإجابة التحليلية في الفراغ المخصص لها.</p>
+            <p>3. في النسخة التفاعلية، تم تزويد الأسئلة المقالية بزر **(أظهر الإجابة النموذجية)** لتتمكن من التقييم الذاتي الفوري.</p>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- المظهر الأول: الوضع التفاعلي الفردي (Digital Mode View) -->
+        <!-- ============================================== -->
+        <div id="container-digital-view" class="space-y-6">
+            
+            <!-- أزرار التبديل الداخلي بين قسم الضع دائرة وقسم الإنشائي -->
+            <div class="flex border-b border-slate-200 no-print">
+                <button onclick="switchDigitalSection('mcq')" id="btn-sec-mcq" class="py-2.5 px-6 font-extrabold text-sm border-b-2 border-blue-900 text-blue-900">
+                    القسم الأول: أسئلة الاختيار من متعدد
+                </button>
+                <button onclick="switchDigitalSection('essay')" id="btn-sec-essay" class="py-2.5 px-6 font-extrabold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-700">
+                    القسم الثاني: الأسئلة الإنشائية المقالية
+                </button>
+            </div>
+
+            <!-- حاوية الأسئلة النشطة تفاعلياً -->
+            <div class="border border-slate-300 p-6 bg-white relative">
+                
+                <!-- تصنيف السؤال -->
+                <div class="flex justify-between items-center border-b border-slate-200 pb-2.5 mb-4">
+                    <span class="text-xs font-bold text-blue-900 bg-blue-50 border border-blue-200 px-3 py-1 rounded" id="digital-q-num">
+                        سؤال رقم: 1
+                    </span>
+                    <span class="text-xs text-slate-500 font-semibold" id="digital-q-chapter">
+                        جاري التحميل...
+                    </span>
+                </div>
+
+                <!-- تقسيم الشاشة: النص والخيارات على اليمين، والنموذج الخطي على اليسار -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- النص والخيارات -->
+                    <div class="md:col-span-7 space-y-4 text-right">
+                        <div class="space-y-1">
+                            <h2 class="text-sm md:text-base font-bold text-slate-900 leading-relaxed" id="digital-q-text">
+                                نص السؤال
+                            </h2>
+                            <!-- الخط الفاصل تحت نص السؤال لزيادة الأناقة والتنظيم الأكاديمي -->
+                            <hr class="border-t-2 border-slate-200 my-2">
+                        </div>
+                        
+                        <!-- الخيارات (تظهر فقط في حال كان السؤال اختيار من متعدد) -->
+                        <div class="space-y-2.5" id="digital-options-box">
+                            <!-- الخيارات -->
+                        </div>
+
+                        <!-- صندوق الإجابة الإنشائية التفاعلية (يظهر فقط في حال كان السؤال إنشائي) -->
+                        <div class="space-y-3 hidden" id="digital-essay-box">
+                            <label class="block text-xs font-bold text-blue-900">أدخل إجابتك التحليلية والحل المقترح هنا:</label>
+                            <textarea id="digital-essay-textarea" oninput="syncEssayInput()" class="w-full border-2 border-slate-300 rounded-xl p-3 focus:border-blue-900 focus:outline-none bg-slate-50 text-[16px] md:text-sm font-semibold leading-relaxed transition-all" rows="5" placeholder="اكتب تحليلك هنا مستعيناً بالخبرات المكتسبة بالمادة الدراسية..."></textarea>
+                            
+                            <!-- زر إظهار الإجابة النموذجية التفاعلي -->
+                            <button onclick="toggleDigitalEssayAnswer()" class="text-xs font-bold bg-amber-500 hover:bg-amber-400 text-blue-950 px-4 py-2 rounded-lg shadow transition-all">
+                                أظهر الإجابة النموذجية المقترحة لمقارنتها بحلك
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- النموذج الخطي الأكاديمي -->
+                    <div class="md:col-span-5 bg-slate-50 border border-slate-200 p-4 rounded-xl flex items-center justify-center min-h-[160px]" id="digital-diagram-box">
+                        <!-- نموذج SVG -->
+                    </div>
+
+                </div>
+
+                <!-- شريط تحكم وتفاعل سفلي مريح ومخفي تماماً عن الطباعة لـ PDF -->
+                <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3 no-print">
+                    <button onclick="toggleDigitalHint()" id="btn-digital-hint" class="transition-all text-xs font-bold text-slate-600 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-4 py-2 rounded-lg flex items-center gap-1">
+                        <span>إرشاد التلميح للسيناريو</span>
+                        <span>💡</span>
+                    </button>
+
+                    <div class="flex gap-2">
+                        <button onclick="changeDigitalQuestion(-1)" class="transition-all text-xs font-bold text-slate-600 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-4 py-2 rounded-lg">
+                            السابق
+                        </button>
+                        <button onclick="changeDigitalQuestion(1)" id="btn-next-digital" class="transition-all text-xs font-black text-white bg-blue-900 hover:bg-blue-800 px-5 py-2.5 rounded-lg">
+                            التالي
+                        </button>
+                    </div>
+                </div>
+
+                <!-- التلميح والتفسير للوضع التفاعلي -->
+                <div id="digital-hint-box" class="hidden mt-3 bg-amber-50 border border-amber-200 text-amber-900 p-3 rounded-lg text-xs leading-relaxed text-right"></div>
+                <div id="digital-rationale-box" class="hidden mt-3 p-4 rounded-lg text-xs leading-relaxed text-right border"></div>
+
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- المظهر الثاني: الوضع الكامل للطباعة (Full Printable View) -->
+        <!-- ============================================== -->
+        <div id="container-print-view" class="hidden space-y-12">
+            
+            <!-- الجزء الأول للطباعة -->
+            <div class="space-y-6">
+                <h2 class="text-sm md:text-base font-black text-blue-900 border-b-2 border-blue-900 pb-2">
+                    القسم الأول: أسئلة الاختيار من متعدد (10 علامات) - ضع دائرة حول رمز الإجابة الصحيحة:
+                </h2>
+                <div id="full-mcq-list" class="space-y-8 text-right text-xs md:text-sm">
+                    <!-- سيتم توليد الـ 10 أسئلة ضع دائرة هنا برمجياً -->
+                </div>
+            </div>
+
+            <!-- الجزء الثاني للطباعة -->
+            <div class="space-y-6 avoid-break pt-8">
+                <h2 class="text-sm md:text-base font-black text-blue-900 border-b-2 border-blue-900 pb-2">
+                    القسم الثاني: الأسئلة الإنشائية المقالية المبنية على السيناريوهات (10 علامات) - أجب عن الأسئلة التالية بالتفصيل:
+                </h2>
+                <div id="full-essay-list" class="space-y-12 text-right text-xs md:text-sm">
+                    <!-- سيتم توليد الـ 4 أسئلة الإنشائية مع أسطر التسطير الورقية هنا برمجياً -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- تذييل ورقة التقييم للامتحان والمصممة على شكل ورقة PDF حقيقية -->
+        <footer class="mt-12 pt-4 border-t-2 border-slate-900 text-center text-[10px] md:text-xs text-slate-500 font-bold flex justify-between items-center">
+            <span>صفحة امتحان نهائي معتمد</span>
+            <span>تحليل وتصميم نظم المعلومات (إعداد قيس جازي)</span>
+            <span class="font-mono" id="footer-page-num">الصفحة 1 من 1</span>
+        </footer>
+
+    </div>
+
+    <!-- بطاقة التقرير الختامي للوضع الرقمي التفاعلي (مخفية للطباعة) -->
+    <div id="interactive-report-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print transition-all">
+        <div class="bg-white text-slate-900 rounded-3xl p-6 max-w-md w-full border border-slate-200 shadow-2xl space-y-5 text-center">
+            <div class="w-16 h-16 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center mx-auto shadow-md">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h2 class="text-xl font-black text-blue-950">التقرير الفني لرصد الدرجات</h2>
+            <p class="text-xs text-slate-500">مرحباً بك يا قيس جازي، تم احتساب الأداء التفاعلي للقسم الأول بنجاح:</p>
+            
+            <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl max-w-[200px] mx-auto">
+                <span class="text-xs text-slate-400 block font-semibold">درجة الاختيار من متعدد:</span>
+                <span class="text-3xl font-black text-blue-900 font-mono" id="modal-score-display">0 / 10</span>
+                <span class="text-[10px] text-slate-500 block mt-1" id="modal-grade-display">التقدير: ممتاز</span>
+            </div>
+
+            <p class="text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-150 whitespace-pre-line text-right" id="modal-comment-display">
+                جاري صياغة التعليق...
+            </p>
+
+            <div class="flex gap-2">
+                <button onclick="closeReportModal()" class="transition-all flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">
+                    مراجعة الأوراق
+                </button>
+                <button onclick="resetExam()" class="transition-all flex-1 py-2 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow-md">
+                    إعادة الامتحان
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مصفوفات البيانات والمنطق التشغيلي (State Management) للامتحان والرسوم البيانية -->
+    <script>
+        // مصفوفة القسم الأول: أسئلة الضع دائرة الـ 10
+        const mcqQuestions = [
+            {
+                id: 1,
+                chapter: "السيناريو الأول: ازدحام الإجراءات وتبسيطها",
+                q: "تتجه الشركات الكبرى لتفكيك الخطوات الإدارية وتطبيق نظام معلومات ذكي للتغلب على مشاكل تكدس المراجعين. من وجهة نظر محلل النظم، لماذا نلجأ إلى تقليص الإجراءات بدلاً من مجرد إبقاء المسار القديم وأتمتته؟",
+                options: [
+                    { text: "لتفادي الهدر الزمني والمالي، ومنع تكرار الإدخال، وتطبيق مبدأ 'الوقفة الواحدة' (One Stop Shopping) لتقديم خدمة متكاملة.", isCorrect: true, rationale: "تقليص الإجراءات يحذف العمليات الزائدة والعقبات الإدارية التي تسبب بطء سير العمل وتكدس المعاملات اليومية بالشركة." },
+                    { text: "لزيادة الرقابة البيروقراطية وتكرار التواقيع والموافقات اليدوية لضمان حماية وسرية المستندات الحكومية.", isCorrect: false, rationale: "البيروقراطية المتزايدة تتعارض مع أهداف أتمتة النظم وتسبب هجراً تكنولوجياً من المتعاملين." },
+                    { text: "لإجبار المراجعين والمستفيدين على تعبئة المزيد من النماذج الورقية الصعبة قبل الدخول للبوابة الإلكترونية.", isCorrect: false, rationale: "خلط الخطوات المعقدة ورقياً بالبوابات الرقمية يزيد من تشتت البيانات وصعوبة المعالجة الإدارية." },
+                    { text: "لتسهيل عملية الاستغناء العشوائي عن جميع الموظفين والخبراء الماليين بالمنظمة وتقليص ميزانية الأجور بالكامل.", isCorrect: false, rationale: "التحول الرقمي يهدف لتمكين ورفع كفاءة الأداء العام للمنظمة والكوادر البشرية وليس التخلص منها عشوائياً." }
+                ],
+                hint: "فكر في الغاية الكبرى للتحول الرقمي المتميز من حيث توفير الموارد وتقديم الخدمات بمكان واحد مدمج.",
+                diagram: "diagram-scen1"
+            },
+            {
+                id: 2,
+                chapter: "السيناريو الثاني: قرار المدير والازدحام التكنولوجي",
+                q: "قام مدير تنفيذي طموح بأتمتة كافة الخطوات الإدارية لشركته 'كما هي' دون دراسة أو تبسيط مسبق، مما تسبب في تعقيد الاستخدام وانهيار خوادم قاعدة البيانات. هل هذا القرار صحيح؟ وما هو دورك كمحلل نظم لعلاج هذا الخلل؟",
+                options: [
+                    { text: "القرار خاطئ (أتمتة الفوضى)؛ ودوري هو إعادة هندسة وتبسيط الإجراءات الحالية أولاً، ثم إعادة تصميم الواجهات، وفحص أداء وتحمل الخوادم (Load Testing).", isCorrect: true, rationale: "لا يجوز أتمتة الإجراءات المعقدة مسبقاً لأنها تنقل الفوضى للبيئة الرقمية. دور المحلل يبدأ بالتبسيط والتحقق الفني من تحمل الشبكة لقنوات التزامن الضخمة." },
+                    { text: "القرار صحيح؛ لأن التحديث التقني كفيل بتصحيح ومعالجة أي عيوب تصميمية أو فوضى إدارية بالملفات تلقائياً.", isCorrect: false, rationale: "البرمجيات تنفذ المسارات المبرمجة فقط، فإذا كان المسار الأساسي معقداً وساقطاً فسينتج تطبيق فاشل وغير قابل للاستخدام." },
+                    { text: "القرار صحيح ولكن ينقصه زيادة حجم الخوادم المادية الفردية لجميع الموظفين والمستخدمين والعودة للتدفق الورقي.", isCorrect: false, rationale: "العودة للورق أو تحديث أجهزة فردية لا يعالج الخلل البنيوي في معمارية وقواعد بيانات الموقع الإلكتروني للشركة." },
+                    { text: "القرار خاطئ لأنه لم يتم فرض غرامات مالية صارمة على المراجعين الذين يحاولون استخدام النظام في أوقات متزامنة.", isCorrect: false, rationale: "فرض غرامات على المتعاملين يتنافى تماماً مع ركائز جودة وخدمات المنظمات والتميز المؤسسي الحديث." }
+                ],
+                hint: "تذكر القاعدة الذهبية في إدارة النظم: 'لا تؤتمت فوضى إدارية قائمة قبل تبسيط مسار عملها الفعلي'.",
+                diagram: "diagram-scen2"
+            },
+            {
+                id: 3,
+                chapter: "السيناريو الثالث: الذكاء الاصطناعي والتنبؤ بالأحمال",
+                q: "كيف تساهم خوارزميات الذكاء الاصطناعي (AI) والتحليل التنبؤي (Predictive Analytics) في معالجة سيناريو الارتفاع المفاجئ للضغط على خوادم منصات الخدمات والامتحانات التعليمية؟",
+                options: [
+                    { text: "بتحليل سلوك ومؤشرات المستخدمين تاريخياً لتوقع أوقات الضغط بدقة استباقياً، وتوجيه الخوادم السحابية لزيادة سعتها تلقائياً (Autoscaling).", isCorrect: true, rationale: "التحليل التنبؤي يتعلم من أنماط الاستخدام السابقة، مما يسمح للخوادم بتهيئة وتوسيع مواردها السحابية فوراً قبل حدوث الانهيار الفني." },
+                    { text: "بحظر حسابات الطلاب الأكثر نشاطاً وتجميدها تلقائياً فترات الامتحانات لتقليص حركة مرور البيانات بالشبكة.", isCorrect: false, rationale: "حظر المستخدمين الحقيقيين يدمر الغاية الاستراتيجية التي بنيت من أجلها منصات التعليم الرقمي الذكي." },
+                    { text: "بتحويل لغة شاشات المنصة بالكامل إلى لغة الآلة الثنائية المعقدة لتشتيت انتباه الطلاب وتقليل الاستخدام اليومي لها.", isCorrect: false, rationale: "تسهيل الاستخدام وجاذبية الواجهات هما معيار نجاح وتصميم واجهات المستخدم (UI/UX) وليس العكس." },
+                    { text: "بتقليص وحذف ملفات المدرسين ومحاضراتهم المرئية دون علمهم لتوفير مساحة التخزين العشوائية بقاعدة البيانات.", isCorrect: false, rationale: "حذف محتوى المدرسين عشوائياً يفقد سلامة البيانات ويهدد استقرار واستدامة المنظومة الأكاديمية." }
+                ],
+                hint: "الذكاء الاصطناعي يعمل كعين استباقية تتوقع الزحام الرقمي قبل حدوثه وتهيئ الموارد لمواجهته بمرونة.",
+                diagram: "diagram-scen3"
+            },
+            {
+                id: 4,
+                chapter: "السيناريو الرابع: بيئة العمل SWOT / PESTEL",
+                q: "عند تصميم نظام معلومات لإدارة المعاملات بإحدى الدوائر، كيف تؤثر العوامل القانونية (Legal) والاجتماعية (Social) في تحليل PESTEL البيئي على تصميم النظام؟",
+                options: [
+                    { text: "تفرض العوامل القانونية قيود خصوصية وأمان صارمة (مثل قوانين الجرائم السيبرانية)، بينما تحدد العوامل الاجتماعية جاهزية ووعي المتعاملين للاستخدام.", isCorrect: true, rationale: "الالتزام بالتشريعات يحدد الصلاحيات الفنية في حماية البيانات، والبيئة الاجتماعية تحدد طريقة تصميم الواجهات بما يناسب مهارات المتعاملين." },
+                    { text: "تجبر العوامل القانونية النظام على ترك سجلات المراجعين الحساسة علنية ومتاحة للجميع دون تشفير تماشياً مع الشفافية المطبقة.", isCorrect: false, rationale: "ترك البيانات دون تشفير يخالف تماماً تشريعات حماية الخصوصية ويعرض المنظمات لمساءلة وجزاءات قانونية صارمة." },
+                    { text: "تؤثر العوامل الاجتماعية فقط على الموازنة المالية وتحديد رواتب المبرمجين والمهندسين المشرفين على الأكواد.", isCorrect: false, rationale: "الموازنات والرواتب تقع تحت مظلة العوامل الاقتصادية بالكامل في تحليل PESTEL وليس العوامل الاجتماعية." },
+                    { text: "تقتصر العوامل القانونية على إلزام المطورين باستخدام لغات برمجية قديمة جداً لحفظ البيانات التاريخية بقواعد البيانات.", isCorrect: false, rationale: "القوانين والتشريعات تتدخل بالخصوصية وحقوق الحماية والجرائم الإلكترونية ولا تحدد اختيار لغات البرمجة." }
+                ],
+                hint: "فكر في القوانين الوطنية لخصوصية البيانات وحماية الأمن السيبراني وعلاقتها بوعي الفئات العمرية للمجتمع المستهدف.",
+                diagram: "diagram-scen4"
+            },
+            {
+                id: 5,
+                chapter: "المحور الخامس: مكونات نظام المعلومات",
+                q: "أي مما يلي يعكس الترتيب العلمي الهيكلي الصحيح والمترابط لمكونات نظام المعلومات عند رغبة المؤسسة في معالجة مدخلاتها بكفاءة عالية؟",
+                options: [
+                    { text: "المدخلات (Inputs) ➔ العمليات المعالجة (Processes) ➔ المخرجات النهائية (Outputs) مع تفعيل التغذية الراجعة (Feedback Loop).", isCorrect: true, rationale: "هذا هو الترتيب الهيكلي المتكامل؛ حيث تمر البيانات بمرحلة المعالجة لتتحول لمعلومات مفيدة (المخرجات) وتقيس التغذية الراجعة الأداء للتطوير المستمر." },
+                    { text: "المخرجات ➔ العمليات ➔ التغذية الراجعة ➔ المدخلات الإحصائية بشكل خطي مستمر دون مراجعة أو تصحيح مسارات النظام.", isCorrect: false, rationale: "الترتيب الخطي الجامد دون تحويل وتدفق سليم للمعلومات يمنع النظام من رصد وتحقيق أهداف المنظمة الحقيقية." },
+                    { text: "التغذية الراجعة ➔ المدخلات ➔ المخرجات ➔ واجهات الاستخدام وقواعد البيانات دون الحاجة لخطوات معالجة حسابية.", isCorrect: false, rationale: "لا يمكن توليد مخرجات ذات قيمة مباشرة من المدخلات دون وجود مرحلة معالجة وحسابات منطقية للبيانات." },
+                    { text: "العمليات الحسابية ➔ المخرجات ➔ المدخلات الأساسية مع تجاهل تام لكافة متطلبات وتظلمات المستخدمين بالنظام.", isCorrect: false, rationale: "تجاهل تظلمات واحتياجات المستخدمين يفقد النظام ركيزة التغذية الراجعة الأساسية لضبط الجودة واستدامة التشغيل." }
+                ],
+                hint: "تذكر تدفق البيانات في الجامعة: معلومات الطالب ومواد التخصص ➔ تفعيل عملية التسجيل ➔ جدول الطالب الدراسي النهائي ➔ التقييم.",
+                diagram: "diagram-scen5"
+            },
+            {
+                id: 6,
+                chapter: "المحور السادس: هرمية تفكيك العمليات",
+                q: "في مساق تحليل وتصميم النظم، يمر المحلل بخطوات تفكيك دورة العمل بالمنظمة إلى مستويات هرمية. ما هو الفارق الدقيق بين (العملية، النشاط، والمهمة)؟",
+                options: [
+                    { text: "العملية (Process) هي التدفق الأكبر لسيناريو العمل، وتتكون من عدة أنشطة (Activities)، والنشاط يتفكك لمهام (Tasks) تمثل أصغر وحدة غير قابلة للتجزئة.", isCorrect: true, rationale: "هذا التفكيك الهيكلي يسمح لمحلل النظم بحصر الخطوات المتكررة بدقة وحذف الفاقد والزائد منها بسهولة لتبسيط وسرعة دورة العمل." },
+                    { text: "المهمة هي التدفق الإداري الأكبر بالمنظمة، والعملية تمثل كود برمجي بسيط جداً يكتبه المهندسون التقنيون بمرحلة البناء.", isCorrect: false, rationale: "المهام هي الجزيئات الصغرى والعمليات هي الحاويات الكبرى لخطوات العمل الإداري بالمنظمات." },
+                    { text: "النشاط يمثل الموازنة المالية التقديرية للمشروع، والمهمة هي شاشة واجهة المستخدم، والعملية تمثل مرحلة التصفية والإغلاق.", isCorrect: false, rationale: "الموازنة والإغلاق مفاهيم ترتبط بإدارة دورة حياة مشاريع النظم ولا تعبر عن هرمية تفكيك خطوات العمل الإداري." },
+                    { text: "لا يوجد أي فارق بنيوي أو تطبيقي بين هذه المصطلحات، بل هي مرادفات لغوية للتعبير عن خطة كتابة الأكواد الفنية.", isCorrect: false, rationale: "الفصل الدقيق بين العمليات والأنشطة والمهام ضروري ومتبع في منهجية هندسة وإعادة هيكلة الإجراءات (BPR)." }
+                ],
+                hint: "العملية هي المظلة الكبرى (مثل التسجيل الجامعي)، بينما المهمة هي التفصيل الأصغر (مثل تعبئة واجهة تسجيل اسم مادة)."
+            },
+            {
+                id: 7,
+                chapter: "المحور السابع: بيئة العمل SWOT",
+                q: "أثناء إعداد مصفوفة SWOT لنظام معلومات مقترح لجامعة أردنية، تحت أي تصنيف تندرج 'البنية التحتية القديمة وشبكات الاتصال المتهالكة للمباني الحالية بالجامعة'؟",
+                options: [
+                    { text: "نقطة ضعف (Weakness) داخلية؛ لأنها تقع ضمن موارد وبنية الجامعة وتحت سيطرتها وتحد من سرعة الانتقال الرقمي الفعال للنظام.", isCorrect: true, rationale: "أي عامل سلبي يقع داخل حدود الجامعة وتحت إدارتها وسيطرتها يُصنف كنقطة ضعف داخلية تتطلب صيانة وتطوير مباشر للحلول." },
+                    { text: "تهديد (Threat) خارجي؛ لأن شبكات الاتصالات تعتمد على شركات الاتصالات ومزودي الخدمة بالدولة خارج سيطرة الجامعة.", isCorrect: false, rationale: "التهديد الخارجي ينبع من قوى السوق والبيئة المحيطة ولا يمكن للمؤسسة التحكم أو صيانة تفاصيله المباشرة كأصولها." },
+                    { text: "فرصة (Opportunity) خارجية؛ لأن تهالك الشبكات يساعد الجامعة في تقديم طلبات للحصول على منح ومساعدات تمويلية سريعة.", isCorrect: false, rationale: "المشاكل والعيوب الفنية الداخلية تعتبر عائقاً ونقص كفاءة تشغيلية ولا تمثل فرصة بيئية مهيئة للنمو بشكل مباشر." },
+                    { text: "نقطة قوة (Strength) داخلية؛ لأن الشبكات القديمة توفر أماناً واستقراراً وتمنع محاولات الاختراق والتسلل الخارجي المعاصر.", isCorrect: false, rationale: "التهالك البنيوي يرفع من ثغرات الفشل ويهدد استقرار تدفق البيانات وسرعة إنجاز معاملات النظم." }
+                ],
+                hint: "عوامل SWOT تنقسم لبيئة داخلية (تحت سيطرة المنظمة: قوة وضعف) وبيئة خارجية (خارج السيطرة: فرص وتهديدات).",
+                diagram: "diagram-scen7"
+            },
+            {
+                id: 8,
+                chapter: "المحور الثامن: التميز في النظم وصحاحه",
+                q: "يعتمد تميز نظم المعلومات (Attaining Excellence) على تطبيق قاعدة 'الصحاح الستة'. أي من الخيارات التالية يمثل التطبيق العلمي المتكامل والمنسق لهذه القاعدة الهامة؟",
+                options: [
+                    { text: "عمل الشيء الصحيح، بطريقة صحيحة، في الوقت الصحيح، في المكان الصحيح، مع الأشخاص الأصحاح، لابتغاء الهدف الصحيح.", isCorrect: true, rationale: "هذه الركائز الست المتكاملة تضمن جودة المخرجات وصحتها التقنية ومطابقتها التامة لأهداف وتطلعات بيئة أعمال المنظمات المتميزة." },
+                    { text: "توظيف مبرمجين بأعلى الأجور، وشراء أغلى الأجهزة الفنية، وإهمال متمتطلبات واحتياجات المستخدمين الحقيقيين للنظام.", isCorrect: false, rationale: "الإنفاق المادي المرتفع دون تحليل دقيق لمتطلبات المستخدمين يسبب فشلاً ذريعاً لكافة مشاريع النظم." },
+                    { text: "تسليم النظام في أسرع وقت ممكن وبأقل موازنة تقديرية بغض النظر عن جودة قواعد البيانات وسلامة تشفيرها سيبرانياً.", isCorrect: false, rationale: "السرعة وتوفير التكاليف على حساب الجودة والأمن يسبب انهيار النظام الفني فور إطلاقه تشغيلياً للمستخدمين." },
+                    { text: "الاعتماد بالكامل على التقييمات الشفهية والتحول الرقمي المباشر وتعديل الصلاحيات الأمنية للمستخدمين يومياً.", isCorrect: false, rationale: "تعديل القيود والصلاحيات العشوائي والاعتماد على الشفهيات يخل بالسلامة الأمنية وصحة معمارية النظام المعتمدة." }
+                ],
+                hint: "فكر في التنسيق المتكامل بين جودة الإجراء وصحة الآلية، ودقة التوقيت والموقع، ومناسبة الفئة المستهدفة للوصول للهدف.",
+                diagram: "diagram-scen8"
+            },
+            {
+                id: 9,
+                chapter: "المحور التاسع: محددات المشاريع الحاكمة",
+                q: "ما هي القوى الحركية الثلاث المترابطة التي تشكل 'المحددات الثلاثية' (Triple Constraints) الحاكمة لنجاح أو فشل مشاريع النظم بالمؤسسات؟",
+                options: [
+                    { text: "الوقت (Time) - المخصص للجدول الزمني، التكاليف (Costs) - للموازنة المحددة، ونطاق العمل (Scope) - الممثل للمهام المطلوبة.", isCorrect: true, rationale: "أي تغيير في أحد هذه القيود الثلاثة يؤثر مباشرة على الآخرين وعلى الجودة النهائية للمشروع، ويجب إدارتهم بمرونة وتكامل دائم." },
+                    { text: "عدد الخوادم البرمجية، مساحة غرف حفظ البيانات المركزية بالمنظمة، وحجم الأجهزة المحمولة الموزعة على الكوادر.", isCorrect: false, rationale: "الأجهزة والمباني تفاصيل تشغيلية ثانوية وليست المحددات الحركية الثلاثة الحاكمة لنطاق وجدولة مشاريع النظم." },
+                    { text: "اللوائح البرمجية المستخدمة، سرعات الاتصال بالإنترنت، والشهادات الأكاديمية والمهنية التي يملكها مدير المشروع الحالي.", isCorrect: false, rationale: "الشهادات واللغات هي مؤهلات وأدوات فنية مساعدة ولا تصنف ضمن قيود ومحددات إدارة وجدولة المشاريع التقنية الحيوية." },
+                    { text: "نسبة الرضا الشفهي للمديرين بالمنظمة، سهولة الدخول للنظام، وحجم الترويج الإعلامي عبر منصات التواصل الاجتماعي.", isCorrect: false, rationale: "الترويج والرضا الشفهي غايات تسويقية ولا تصنف ضمن القيود الهندسية للمشروع المعتمدة في معايير الجودة الدولية." }
+                ],
+                hint: "تشكل هذه القوى قيود 'المثلث الذهبي لإدارة المشاريع'؛ إذا زاد نطاق المتطلبات فسيؤثر حتماً على الميزانية والزمن والمستهدف.",
+                diagram: "diagram-scen9"
+            },
+            {
+                id: 10,
+                chapter: "المحور العاشر: جدولة أنشطة المشاريع",
+                q: "في مرحلة جدولة المشروع (مثل تمرين جدولة الأنشطة من المهمة A إلى H بالصفحة 72 من الكتاب)، ما هي الفائدة الجوهرية من استخدام مخطط غانت (Gantt Chart)؟",
+                options: [
+                    { text: "تمثيل وجدولة أنشطة المشروع زمنياً، وتتبع نسب الاكتمال، وكشف التداخل والأنشطة المتأخرة لتلافي الخروج عن الخطة.", isCorrect: true, rationale: "مخطط غانت يوفر رؤية بصرية واضحة تمكن مدير المشروع ومحلل النظم من تتبع سير المهام والالتزام بالجدول لتفادي أي غرامات تأخير." },
+                    { text: "تشفير وحماية البيانات الحساسة المخزنة بقواعد البيانات المركزية لتلافي محاولات التسريب السيبراني الخارجي.", isCorrect: false, rationale: "التشفير حماية تقنية برمجية تتم بمرحلة التصميم ولا ترتبط بتمثيل وجدولة أنشطة المشروع زمنياً." },
+                    { text: "رسم واجهات المستخدم وعمل رحلات المتعامل وتصميم شاشات المدخلات والمخرجات وإعداد التقارير الفنية المطبوعة.", isCorrect: false, rationale: "تصميم الشاشات والواجهات يتم بأدوات نمذجة مستقلة ومخصصة لرحلة العميل ولا تقع ضمن أدوات جدولة المهام والمشاريع." },
+                    { text: "تعديل الموازنة التقديرية للأنشطة والمهام وحساب الرواتب التراكمية وصرف الأجور للموظفين بشكل تلقائي وآمن.", isCorrect: false, rationale: "الحسابات المالية وصرف الأجور تدار بأنظمة محاسبية متخصصة بالكامل ولا تقع ضمن ميزات مخطط غانت التتبع البصري الزمني." }
+                ],
+                hint: "يعرض مخطط Gantt الأنشطة والمهام كأشرطة أفقية تمتد على خط زمني محدد يوضح بدايات ونهايات المهام تتبعاً دقيقاً.",
+                diagram: "diagram-scen10"
+            }
+        ];
+
+        // مصفوفة القسم الثاني: الأسئلة الإنشائية المقالية الـ 4
+        const essayQuestions = [
+            {
+                id: 11,
+                chapter: "سيناريو تقليص الإجراءات وأتمتة الخدمات",
+                q: "سيناريو (1): اتجهت إحدى المنظمات الحكومية لتحسين عملها، فلاحظت تشتت المراجعين وازدحام المكاتب بطوابير المعاملات. بناءً على دراستك لمفهوم إعادة هندسة العمليات وتجربة تقليص الإجراءات من (33 يوماً إلى 5 أيام) بالكتاب: ناقش بالتفصيل الأكاديمي مبررات وفوائد 'تقليص الإجراءات وحذف الخطوات المتكررة يدوياً' قبل استحداث وبناء نظام المعلومات الجديد، مع توضيح كيفية تطبيق آلية 'One Stop Shopping' (الوقفة الواحدة) للتغلب على هذا التشتت الإداري.",
+                modelAnswer: "المبررات والفوائد الأكاديمية:\n1. تفادي الهدر الزمني والتشغيلي: الخطوات المكررة والورقية تؤدي لزيادة المعاملات الميتة وتأخر تسليم الخدمة.\n2. التخلص من تعقيد البنية الإدارية: دمج المهام وحذف التواقيع الهامشية يسرع العمل بشكل حاد.\n3. أتمتة نظام نظيف وسريع: أتمتة الفوضى يزيد من تشتت المستخدمين، لذا تبسيط العمليات أولاً ينتج نظاماً مستقراً.\nآلية تطبيق الوقفة الواحدة (One Stop Shopping):\nتقوم على تجميع البيانات والمعالجة والتحققات في واجهة برمجية مركزية موحدة، بحيث ينهي المتعامل جميع متطلباته عبر بوابة إلكترونية واحدة، دون الحاجة للتنقل الفعلي أو الرقمي بين أقسام المنظمة المتعددة.",
+                hint: "ركز في تحليلك على تجنب أتمتة الفوضى وكيفية تسريع رحلة المتعامل عبر البوابات المركزية للخدمات.",
+                diagram: "diagram-scen1"
+            },
+            {
+                id: 12,
+                chapter: "سيناريو قرار المدير الطموح وتقييمه",
+                q: "سيناريو (2): اتخذ مدير شركة طموح قراراً بتصميم وإطلاق بوابة إلكترونية لإنجاز معاملات الجمهور، فقام بنقل الخطوات الإدارية المعقدة والورقية كما هي لتعمل إلكترونياً، مما أدى لتعقيد شديد لقواعد البيانات وتوقف المنصة عن العمل نتيجة لعدم قدرتها على تحمل تداخل البيانات وأعداد المستخدمين المتزامن. هل قرار المدير صحيح؟ وما هو الإجراء العلمي المنهجي الذي يتوجب عليك اتخاذه كمحلل نظم لعلاج هذا الخلل وإدارة الازدحام الرقمي المتراكم؟",
+                modelAnswer: "تقييم القرار: القرار خاطئ ومستعجل كلاسيكياً (أتمتة الفوضى)؛ حيث إن التكنولوجيا لا تصلح التصميم الإداري المعقد، بل تضاعف أضراره وعقباته برمجياً.\nدور وإجراءات محلل النظم المنهجية لعلاج الخلل:\n1. إعادة هندسة وتبسيط الإجراءات (Process Re-engineering): تفكيك العمليات الحالية إلى أنشطة ومهام، وحذف الفاقد لتبسيط رحلة التقديم الرقمي.\n2. فحص الأداء والتحمل (Load/Stress Testing): فحص قواعد البيانات وهيكلية الخوادم للتأكد من قدرتها على معالجة قنوات التزامن واستيعاب الطلب الضخم.\n3. تحسين واجهات المستخدم وتوفير أدلة إرشادية واضحة للحد من أخطاء الإدخال التي تعطل النظام.",
+                hint: "فكر في مسببات انهيار النظام تقنياً وكيف تخدم هندسة الإجراءات تبسيط البرمجيات واستقرار الخوادم.",
+                diagram: "diagram-scen2"
+            },
+            {
+                id: 13,
+                chapter: "سيناريو الذكاء الاصطناعي والتنبؤ بالأحمال",
+                q: "سيناريو (3): تواجه إحدى المنصات التعليمية المعتمدة للمساقات الجامعية مشكلة انهيار وتوقف متكرر فترة الامتحانات بسبب دخول الطلاب الكثيف والمتزامن. اقترح تصميماً متكاملاً لكيفية دمج خوارزميات الذكاء الاصطناعي (AI) والتحليل التنبؤي (Predictive Analytics) لتمكين متخذي القرار من رصد الضغط استباقياً، مبيناً الإجراء التقني والتشغيلي الأنسب الذي يجب أن يوجه به النظام لحماية قواعد البيانات من السقوط.",
+                modelAnswer: "مقترح دمج خوارزميات الذكاء الاصطناعي:\n1. التحليل التنبؤي (Predictive Analytics): تدريب نماذج الذكاء الاصطناعي على البيانات التاريخية (أوقات دخول الطلاب، فترات الامتحانات السابقة، معدل استهلاك البيانات).\n2. الرصد الاستباقي: يستشعر النظام أنماط التحميل المرتفعة قبل حدوث الامتحانات بمدة زمنية كافية وينبه الإدارة التقنية.\nالإجراء التقني والتشغيلي المقترح:\nتفعيل خاصية التوسع السحابي التلقائي المرن (Autoscaling) لزيادة سعة الخوادم وقنوات معالجة البيانات المتزامنة بالتزامن مع فترات الضغط المتوقعة، والاعتماد على قواعد بيانات موزعة لمنع الاختناقات وحماية النظام من السقوط.",
+                hint: "ركز على كيفية قراءة الماضي لتنبؤ المستقبل وتفعيل التوسيع السحابي التلقائي (Autoscaling).",
+                diagram: "diagram-scen3"
+            },
+            {
+                id: 14,
+                chapter: "سيناريو التحليل الاستراتيجي SWOT / PESTEL",
+                q: "سيناريو (4): طلب منك الدكتور فالح الحوري إجراء تحليل بيئي واستراتيجي SWOT و PESTEL لمشروع نظام معلومات مقترح لجامعة أردنية. واجهت في التحليل عقبتين: الأولى داخلية (تهالك الخوادم وشبكات الاتصال الحالية للمباني القديمة)، والثانية خارجية (فرض تشريعات وقوانين محلية صارمة لحماية وسرية بيانات المواطنين الرقمية). كيف تصنف هذه العوامل في مصفوفات التحليل؟ وما هي توصيتك الهندسية لكي يتوافق تصميم النظام الجديد مع هذه القيود؟",
+                modelAnswer: "تصنيف العوامل في المصفوفات الاستراتيجية:\n1. تهالك الخوادم والشبكات الداخلية: يُصنف كنقطة ضعف (Weakness) داخلية؛ لأنها تقع ضمن أصول وتحت سيطرة وإدارة المنظمة المباشرة.\n2. تشريعات وقوانين حماية الخصوصية: تُصنف كعوامل قانونية (Legal) في تحليل PESTEL الخارجي، وتمثل تهديداً (Threat) أو قيداً خارجياً صارماً بمصفوفة SWOT.\nالتوصيات الهندسية لمواءمة التصميم الجديد:\n1. ترقية وتحديث البنية الأساسية للشبكات والخوادم، أو الانتقال الآمن والكامل للحوسبة السحابية الخاصة.\n2. بناء وتصميم صلاحيات أمان وجدران حماية معقدة وتشفير البيانات الحساسة سيبرانياً تماشياً ومطابقة تامة للتشريعات والقوانين المعتمدة لحفظ الخصوصية.",
+                hint: "تذكر التمييز بين البيئة الداخلية (قوة/ضعف) والبيئة الخارجية (قوانين/تهديدات) وكيف تؤمن الترقية والتشفير نجاح الأنظمة.",
+                diagram: "diagram-scen7"
+            }
+        ];
+
+        // مغيرات تتبع الحالة للامتحان
+        let currentDigitalIndex = 0; // المؤشر الحالي للأسئلة في التصفح التفاعلي
+        let selectedDigitalAnswers = Array(mcqQuestions.length).fill(null); // رصد إجابات الضع دائرة
+        let userEssayAnswers = Array(essayQuestions.length).fill(""); // حفظ كتابة الطالب في الأسئلة الإنشائية
+        let currentDigitalTab = 'mcq'; // 'mcq' أو 'essay' للتنقل الداخلي تفاعلياً
+        let viewMode = 'digital'; // 'digital' (تفاعلي) أو 'print' (عرض الورقة الكاملة)
+
+        // دالة التبديل بين التبويبات الداخلية في الوضع التفاعلي الفردي
+        function switchDigitalSection(sectionId) {
+            currentDigitalTab = sectionId;
+            const btnMcq = document.getElementById('btn-sec-mcq');
+            const btnEssay = document.getElementById('btn-sec-essay');
+
+            if (sectionId === 'mcq') {
+                btnMcq.className = "py-2.5 px-6 font-extrabold text-sm border-b-2 border-blue-900 text-blue-900 transition-all";
+                btnEssay.className = "py-2.5 px-6 font-extrabold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition-all";
+                currentDigitalIndex = 0; // إعادة البدء من السؤال الأول في قسم الضع دائرة
+            } else {
+                btnMcq.className = "py-2.5 px-6 font-extrabold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition-all";
+                btnEssay.className = "py-2.5 px-6 font-extrabold text-sm border-b-2 border-blue-900 text-blue-900 transition-all";
+                currentDigitalIndex = 0; // إعادة البدء من السؤال الأول في قسم المقالي الإنشائي
+            }
+
+            renderDigitalQuestion();
+        }
+
+        // دالة التبديل بين وضعي العرض (تفاعلي أو ورقة PDF كاملة)
+        function toggleViewMode(mode) {
+            viewMode = mode;
+            const btnDigital = document.getElementById('btn-digital-mode');
+            const btnPrint = document.getElementById('btn-print-mode');
+            const containerDigital = document.getElementById('container-digital-view');
+            const containerPrint = document.getElementById('container-print-view');
+
+            if (mode === 'digital') {
+                btnDigital.className = "transition-all text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-800 text-white border border-blue-700";
+                btnPrint.className = "transition-all text-xs font-bold px-3 py-1.5 rounded-lg bg-transparent text-blue-200 hover:text-white";
+                containerDigital.classList.remove('hidden');
+                containerPrint.classList.add('hidden');
+                
+                document.getElementById('footer-page-num').innerText = "الوضع الرقمي التفاعلي";
+                renderDigitalQuestion();
+            } else {
+                btnDigital.className = "transition-all text-xs font-bold px-3 py-1.5 rounded-lg bg-transparent text-blue-200 hover:text-white";
+                btnPrint.className = "transition-all text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-800 text-white border border-blue-700";
+                containerDigital.classList.add('hidden');
+                containerPrint.classList.remove('hidden');
+                
+                document.getElementById('footer-page-num').innerText = "الورقة الكاملة | صفحة 1 من 3";
+                renderFullPrintView();
+            }
+        }
+
+        // ==============================================
+        // منطق العمل للوضع التفاعلي الفردي (Digital Mode)
+        // ==============================================
+        function renderDigitalQuestion() {
+            // التحقق من القسم المفتوح
+            if (currentDigitalTab === 'mcq') {
+                const qObj = mcqQuestions[currentDigitalIndex];
+                document.getElementById('digital-q-num').innerText = `سؤال رقم: ${currentDigitalIndex + 1} (ضع دائرة)`;
+                document.getElementById('digital-q-chapter').innerText = qObj.chapter;
+                document.getElementById('digital-q-text').innerText = qObj.q;
+
+                // إظهار صندوق الخيارات وإخفاء صندوق الكتابة الإنشائي
+                document.getElementById('digital-options-box').classList.remove('hidden');
+                document.getElementById('digital-essay-box').classList.add('hidden');
+                document.getElementById('btn-digital-hint').classList.remove('hidden');
+
+                // بناء الخيارات الأربعة التفاعلية للضع دائرة
+                const optionsBox = document.getElementById('digital-options-box');
+                optionsBox.innerHTML = '';
+
+                const isAnswered = selectedDigitalAnswers[currentDigitalIndex] !== null;
+                const chosenIdx = selectedDigitalAnswers[currentDigitalIndex];
+
+                qObj.options.forEach((opt, oIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "transition-all w-full text-right p-3 text-xs md:text-sm rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400 hover:text-slate-900 flex items-center justify-between gap-3";
+                    
+                    if (isAnswered) {
+                        btn.disabled = true;
+                        if (opt.isCorrect) {
+                            btn.className = "w-full text-right p-3 text-xs md:text-sm rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold flex items-center justify-between gap-3";
+                            btn.innerHTML = `<span>${opt.text}</span> <span class="bg-emerald-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black">✔</span>`;
+                        } else if (chosenIdx === oIdx) {
+                            btn.className = "w-full text-right p-3 text-xs md:text-sm rounded-xl border-2 border-red-500 bg-red-50 text-red-800 font-bold flex items-center justify-between gap-3";
+                            btn.innerHTML = `<span>${opt.text}</span> <span class="bg-red-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black">✘</span>`;
+                        } else {
+                            btn.className = "w-full text-right p-3 text-xs md:text-sm rounded-xl border border-slate-100 bg-slate-50 text-slate-400 flex items-center justify-between gap-3";
+                            btn.innerHTML = `<span>${opt.text}</span> <span class="text-slate-300">•</span>`;
+                        }
+                    } else {
+                        btn.onclick = () => selectDigitalOption(oIdx);
+                        btn.innerHTML = `<span>${opt.text}</span> <span class="w-3.5 h-3.5 rounded-full border border-slate-300 flex-shrink-0"></span>`;
+                    }
+                    optionsBox.appendChild(btn);
+                });
+
+                // رسم النموذج
+                document.getElementById('digital-diagram-box').innerHTML = getLinearDiagramHTML(qObj.diagram);
+
+                // تهيئة التلميح والتفسير العلمي
+                document.getElementById('digital-hint-box').classList.add('hidden');
+                document.getElementById('digital-hint-box').innerText = qObj.hint;
+
+                const ratBox = document.getElementById('digital-rationale-box');
+                if (isAnswered) {
+                    const chosenOpt = qObj.options[chosenIdx];
+                    ratBox.classList.remove('hidden');
+                    if (chosenOpt.isCorrect) {
+                        ratBox.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs md:text-sm leading-relaxed text-right";
+                        ratBox.innerHTML = `<strong>صحيح تماماً! التفسير الأكاديمي:</strong> ${chosenOpt.rationale}`;
+                    } else {
+                        ratBox.className = "p-4 rounded-xl border border-red-200 bg-red-50 text-red-800 text-xs md:text-sm leading-relaxed text-right";
+                        ratBox.innerHTML = `<strong>إجابة خاطئة! التفسير الأكاديمي والحل الصحيح:</strong> ${chosenOpt.rationale}`;
+                    }
+                } else {
+                    ratBox.classList.add('hidden');
+                }
+
+                // تعديل مسمى زر الملاحة في النهاية
+                const nextBtn = document.getElementById('btn-next-digital');
+                nextBtn.innerText = "التالي";
+            } else {
+                // في حال كان تبويب الأسئلة الإنشائية المقالية (س11 - س14)
+                const qObj = essayQuestions[currentDigitalIndex];
+                document.getElementById('digital-q-num').innerText = `سؤال رقم: ${qObj.id} (إنشائي مقالي)`;
+                document.getElementById('digital-q-chapter').innerText = qObj.chapter;
+                document.getElementById('digital-q-text').innerText = qObj.q;
+
+                // إخفاء صندوق الخيارات وإظهار صندوق الكتابة الإنشائي
+                document.getElementById('digital-options-box').classList.add('hidden');
+                document.getElementById('digital-essay-box').classList.remove('hidden');
+                document.getElementById('btn-digital-hint').classList.remove('hidden');
+
+                // تعبئة المدخل النصي بحفظ المزامنة المكتوب
+                document.getElementById('digital-essay-textarea').value = userEssayAnswers[currentDigitalIndex];
+
+                // رسم النموذج
+                document.getElementById('digital-diagram-box').innerHTML = getLinearDiagramHTML(qObj.diagram);
+
+                // تهيئة التلميح والتفسير العلمي المقالي
+                document.getElementById('digital-hint-box').classList.add('hidden');
+                document.getElementById('digital-hint-box').innerText = qObj.hint;
+
+                // إخفاء صندوق التفسير في البداية حتى يطلب الطالب عرض الإجابة النموذجية
+                document.getElementById('digital-rationale-box').classList.add('hidden');
+
+                // تعديل مسمى زر الملاحة في النهاية
+                const nextBtn = document.getElementById('btn-next-digital');
+                if (currentDigitalIndex === essayQuestions.length - 1) {
+                    nextBtn.innerText = "إنهاء ورصد العلامة";
+                } else {
+                    nextBtn.innerText = "التالي";
+                }
+            }
+
+            // رصد النتائج بجدول الدرجات العلوي تلقائياً
+            updateDigitalGradeTable();
+        }
+
+        // حفظ كتابة الطالب تفاعلياً وتحديثها للطباعة بالتزامن مع كيبورد الموبايل
+        function syncEssayInput() {
+            const typedText = document.getElementById('digital-essay-textarea').value;
+            userEssayAnswers[currentDigitalIndex] = typedText;
+            
+            // تحديث علامة السؤال بجدول رصد العلامات (عند الكتابة يُفترض أنه تم الإجابة فيرصد رمز مكتوب)
+            const gradeCell = document.getElementById(`g-s${currentDigitalIndex + 11}`);
+            if (typedText.trim() !== "") {
+                gradeCell.innerText = "مكتوب";
+                gradeCell.className = "border border-slate-900 p-1 font-bold text-blue-900 bg-blue-50/50 text-[10px]";
+            } else {
+                gradeCell.innerText = "-";
+                gradeCell.className = "border border-slate-900 p-1 text-slate-400";
+            }
+        }
+
+        // تفعيل أزرار إظهار الإجابة النموذجية للأسئلة الإنشائية المقالية
+        function toggleDigitalEssayAnswer() {
+            const qObj = essayQuestions[currentDigitalIndex];
+            const ratBox = document.getElementById('digital-rationale-box');
+            
+            ratBox.classList.toggle('hidden');
+            ratBox.className = "p-4 rounded-xl border border-blue-200 bg-blue-50 text-blue-900 text-xs md:text-sm leading-relaxed text-right";
+            ratBox.innerHTML = `<strong>الإجابة النموذجية الأكاديمية المقترحة لمقارنتها بحلك:</strong>\n<p class="mt-2 whitespace-pre-line">${qObj.modelAnswer}</p>`;
+        }
+
+        function selectDigitalOption(oIdx) {
+            if (selectedDigitalAnswers[currentDigitalIndex] !== null) return;
+            selectedDigitalAnswers[currentDigitalIndex] = oIdx;
+            renderDigitalQuestion();
+        }
+
+        function toggleDigitalHint() {
+            const box = document.getElementById('digital-hint-box');
+            box.classList.toggle('hidden');
+        }
+
+        function changeDigitalQuestion(direction) {
+            const maxLimit = currentDigitalTab === 'mcq' ? mcqQuestions.length : essayQuestions.length;
+            const targetIdx = currentDigitalIndex + direction;
+
+            if (targetIdx >= 0 && targetIdx < maxLimit) {
+                currentDigitalIndex = targetIdx;
+                renderDigitalQuestion();
+            } else if (targetIdx === maxLimit) {
+                if (currentDigitalTab === 'mcq') {
+                    // الانتقال التلقائي للقسم المقالي عند نهاية أسئلة الضع دائرة
+                    switchDigitalSection('essay');
+                } else {
+                    showFinalReportModal(); // إظهار بطاقة النتائج عند نهاية الأسئلة بالكامل
+                }
+            }
+        }
+
+        // ==============================================
+        // منطق العمل لوضع ورقة الامتحان الكاملة المطبوعة (Full PDF Mode)
+        // ==============================================
+        function renderFullPrintView() {
+            // 1. توليد القسم الأول: الضع دائرة
+            const mcqContainer = document.getElementById('full-mcq-list');
+            mcqContainer.innerHTML = '';
+
+            mcqQuestions.forEach((qObj, index) => {
+                const qCard = document.createElement('div');
+                qCard.className = "avoid-break border-b border-slate-200 pb-6 space-y-4";
+                
+                const isAnswered = selectedDigitalAnswers[index] !== null;
+                const chosenIdx = selectedDigitalAnswers[index];
+
+                qCard.innerHTML = `
+                    <div class="flex justify-between items-start gap-3 border-r-2 border-slate-900 pr-3">
+                        <div class="space-y-1">
+                            <h3 class="font-extrabold text-slate-950 text-xs md:text-sm leading-relaxed">
+                                <span class="font-mono text-blue-900">س${index + 1}.</span>
+                                ${qObj.q}
+                            </h3>
+                            <span class="text-[9px] text-slate-400 font-semibold block">${qObj.chapter}</span>
+                        </div>
+                        <span class="text-[10px] text-slate-500 whitespace-nowrap font-bold">(درجة واحدة)</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        <div class="md:col-span-8 space-y-2" id="print-opts-${qObj.id}">
+                            <!-- البدائل -->
+                        </div>
+                        <div class="md:col-span-4 bg-slate-50 border border-slate-200 p-3 rounded-lg flex items-center justify-center min-h-[120px]">
+                            ${getLinearDiagramHTML(qObj.diagram)}
+                        </div>
+                    </div>
+                `;
+
+                mcqContainer.appendChild(qCard);
+
+                // بناء بدائل الضع دائرة للطباعة
+                const optsBox = document.getElementById(`print-opts-${qObj.id}`);
+                qObj.options.forEach((opt, oIdx) => {
+                    const optRow = document.createElement('div');
+                    optRow.className = "flex items-start gap-2.5 text-xs py-1 transition-all";
+
+                    let symbol = "( )"; // مظهر ورقي
+                    let fontStyle = "text-slate-800 font-medium";
+
+                    if (isAnswered) {
+                        if (opt.isCorrect) {
+                            symbol = "[✔]";
+                            fontStyle = "text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded";
+                        } else if (chosenIdx === oIdx) {
+                            symbol = "[✘]";
+                            fontStyle = "text-red-800 font-bold bg-red-50 px-2 py-0.5 rounded";
+                        } else {
+                            fontStyle = "text-slate-400";
+                        }
+                    }
+
+                    optRow.innerHTML = `
+                        <span class="font-mono font-bold text-slate-600 flex-shrink-0">${symbol}</span>
+                        <span class="${fontStyle}">${opt.text}</span>
+                    `;
+                    optsBox.appendChild(optRow);
+                });
+            });
+
+            // 2. توليد القسم الثاني: الأسئلة الإنشائية المقالية مع أسطر التسطير للحل الورقي
+            const essayContainer = document.getElementById('full-essay-list');
+            essayContainer.innerHTML = '';
+
+            essayQuestions.forEach((qObj, index) => {
+                const qCard = document.createElement('div');
+                qCard.className = "avoid-break border-b border-slate-200 pb-8 space-y-4";
+                
+                const typedAnswer = userEssayAnswers[index];
+
+                qCard.innerHTML = `
+                    <div class="flex justify-between items-start gap-3 border-r-2 border-blue-900 pr-3">
+                        <div class="space-y-1">
+                            <h3 class="font-extrabold text-slate-900 text-xs md:text-sm leading-relaxed">
+                                <span class="font-mono text-blue-900">س${qObj.id}.</span>
+                                ${qObj.q}
+                            </h3>
+                            <span class="text-[9px] text-slate-400 font-semibold block">${qObj.chapter}</span>
+                        </div>
+                        <span class="text-[10px] text-slate-500 whitespace-nowrap font-bold">(2.5 علامات)</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                        <!-- مساحة إجابة مقالية منسقة -->
+                        <div class="md:col-span-8 space-y-3">
+                            <!-- في العرض الرقمي: مربع نص للكتابة التفاعلية -->
+                            <div class="digital-textarea w-full">
+                                <textarea oninput="syncPrintEssayAnswer(${index}, this)" class="w-full border-2 border-slate-300 rounded-xl p-3 bg-slate-50 focus:border-blue-900 text-[16px] md:text-sm font-semibold leading-relaxed" rows="5" placeholder="اكتب إجابتك التحليلية للسيناريو بالتفصيل...">${typedAnswer}</textarea>
+                                
+                                <!-- زر إظهار إجابة نموذجية للطباعة الإلكترونية -->
+                                <button onclick="togglePrintEssayAnswer(${qObj.id})" class="no-print mt-2 text-[10px] font-bold bg-amber-500 hover:bg-amber-400 text-blue-950 px-3 py-1.5 rounded transition-all">
+                                    أظهر الإجابة النموذجية المقترحة
+                                </button>
+                                <div id="print-rat-box-${qObj.id}" class="hidden no-print mt-2 p-3 bg-blue-50 border border-blue-200 text-blue-900 text-[11px] rounded leading-relaxed whitespace-pre-line text-right">
+                                    <strong>الإجابة النموذجية الأكاديمية:</strong>\n${qObj.modelAnswer}
+                                </div>
+                            </div>
+
+                            <!-- في وضع الطباعة الفعلي لـ PDF: يحل مكان المربع أسطر تسطير ورقية حقيقية للكتابة بالقلم -->
+                            <div class="print-lines-box hidden">
+                                <div class="lined-paper min-h-[150px] border border-slate-200 rounded p-4 text-xs font-semibold text-blue-900 whitespace-pre-line">
+                                    ${typedAnswer ? typedAnswer : '\n\n\n\n'}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- رسمة السيناريو التوضيحية خطية ومناسبة للطباعة -->
+                        <div class="md:col-span-4 bg-slate-50 border border-slate-200 p-3 rounded-lg flex items-center justify-center min-h-[140px]">
+                            ${getLinearDiagramHTML(qObj.diagram)}
+                        </div>
+                    </div>
+                `;
+
+                essayContainer.appendChild(qCard);
+            });
+        }
+
+        // أزرار المزامنة والتنسيق داخل وضع الطباعة
+        function syncPrintEssayAnswer(idx, textareaEl) {
+            userEssayAnswers[idx] = textareaEl.value;
+            
+            // تحديث علامة السؤال بجدول رصد العلامات
+            const gradeCell = document.getElementById(`g-s${idx + 11}`);
+            if (textareaEl.value.trim() !== "") {
+                gradeCell.innerText = "مكتوب";
+                gradeCell.className = "border border-slate-900 p-1 font-bold text-blue-900 bg-blue-50/50 text-[10px]";
+            } else {
+                gradeCell.innerText = "-";
+                gradeCell.className = "border border-slate-900 p-1 text-slate-400";
+            }
+        }
+
+        function togglePrintEssayAnswer(qId) {
+            const box = document.getElementById(`print-rat-box-${qId}`);
+            box.classList.toggle('hidden');
+        }
+
+        // تحديث درجات جدول رصد النتائج بمنتصف الترويسة الأكاديمية
+        function updateDigitalGradeTable() {
+            let totalScore = 0;
+            
+            // رصد الـ 10 أسئلة ضع دائرة
+            mcqQuestions.forEach((qObj, index) => {
+                const chosenIdx = selectedDigitalAnswers[index];
+                const gradeCell = document.getElementById(`g-s${index + 1}`);
+                
+                if (chosenIdx !== null) {
+                    const isCorrect = qObj.options[chosenIdx].isCorrect;
+                    if (isCorrect) {
+                        gradeCell.innerText = "1";
+                        gradeCell.className = "border border-slate-900 p-1 font-bold text-emerald-700 bg-emerald-50/50 text-[10px]";
+                        totalScore++;
+                    } else {
+                        gradeCell.innerText = "0";
+                        gradeCell.className = "border border-slate-900 p-1 font-bold text-red-700 bg-red-50/50 text-[10px]";
+                    }
+                } else {
+                    gradeCell.innerText = "-";
+                    gradeCell.className = "border border-slate-900 p-1";
+                }
+            });
+
+            // رصد الـ 4 أسئلة المقالية
+            essayQuestions.forEach((qObj, index) => {
+                const writtenText = userEssayAnswers[index];
+                const gradeCell = document.getElementById(`g-s${index + 11}`);
+                if (writtenText && writtenText.trim() !== "") {
+                    gradeCell.innerText = "مكتوب";
+                    gradeCell.className = "border border-slate-900 p-1 font-bold text-blue-900 bg-blue-50/50 text-[10px]";
+                } else {
+                    gradeCell.innerText = "-";
+                    gradeCell.className = "border border-slate-900 p-1 text-slate-400";
+                }
+            });
+
+            document.getElementById('g-total').innerText = `${totalScore} / 20`;
+        }
+
+        // حساب وإظهار بطاقة النتائج التفاعلية للقسم الأول
+        function showFinalReportModal() {
+            let correctCount = 0;
+            selectedDigitalAnswers.forEach((ans, idx) => {
+                if (ans !== null && mcqQuestions[idx].options[ans].isCorrect) {
+                    correctCount++;
+                }
+            });
+
+            document.getElementById('modal-score-display').innerText = `${correctCount} / 10`;
+            
+            let grade = "مقبول";
+            let comment = "";
+
+            if (correctCount >= 9) {
+                grade = "ممتاز مرتفع (امتياز)";
+                comment = `يا قيس! لقد أظهرت فهماً عبقرياً ونموذجياً للقسم الأول من الامتحان.\n\nإن إجابتك على سيناريوهات تبسيط الإجراءات وأتمتة الفوضى تعكس كفاءتك الكبيرة وجاهزيتك للتفوق أمام الدكتور فالح الحوري واللجنة الجامعية.`;
+            } else if (correctCount >= 7) {
+                grade = "جيد جداً مرتفع";
+                comment = `أداء رائع ومتميز يا قيس. لقد تمكنت من الإجابة بنجاح على أغلب سيناريوهات وتخطيطات الضع دائرة.\n\nتأكد من مراجعة الإجابات النموذجية للأسئلة الإنشائية بالقسم الثاني لتثبيت فهمك الأكاديمي الشامل.`;
+            } else if (correctCount >= 5) {
+                grade = "جيد (ناجح)";
+                comment = `أداء مقبول يا قيس، مما يعكس فهمك للمفاهيم الأساسية بمكونات النظام وجدولة المهام.\n\nيرجى مراجعة الحلول الإرشادية لرفع تقديرك الأكاديمي في التقييمات القادمة.`;
+            } else {
+                grade = "بحاجة لمراجعة وتطوير";
+                comment = `يرجى إعادة محاولة الامتحان ومطالعة التلميحات والأسباب البرمجية المرفقة بكل بديل.\n\nتذكر أن الفهم السليم لرحلة المتعامل والتبسيط الإداري هما ركائز نجاح محلل النظم الفعلي.`;
+            }
+
+            document.getElementById('modal-grade-display').innerText = `التقدير الأكاديمي: ${grade}`;
+            document.getElementById('modal-comment-display').innerText = comment;
+
+            // إظهار النافذة
+            document.getElementById('interactive-report-modal').classList.remove('hidden');
+        }
+
+        function closeReportModal() {
+            document.getElementById('interactive-report-modal').classList.add('hidden');
+        }
+
+        // إعادة تصفير الامتحان للبدء من جديد
+        function resetExam() {
+            currentDigitalIndex = 0;
+            selectedDigitalAnswers = Array(mcqQuestions.length).fill(null);
+            userEssayAnswers = Array(essayQuestions.length).fill("");
+            closeReportModal();
+            
+            // تصفير حقول الإدخال واستعادة اسمك الافتراضي
+            document.getElementById('student-name-input').value = "قيس جازي";
+            document.getElementById('student-name-input').setAttribute('value', "قيس جازي");
+            document.getElementById('student-id-input').value = "";
+            document.getElementById('student-id-input').setAttribute('value', "");
+            document.getElementById('student-section-input').value = "";
+            document.getElementById('student-section-input').setAttribute('value', "");
+
+            switchDigitalSection('mcq');
+            if (viewMode === 'print') {
+                renderFullPrintView();
+            }
+        }
+
+        // استدعاء نافذة الطباعة الفعلية للحفظ كملف PDF مخصص
+        function triggerPrint() {
+            // إجبار المتصفح على عرض الوضع الكامل للطباعة للحصول على كافة الأسئلة في مستند الـ PDF
+            const currentModeBeforePrint = viewMode;
+            if (currentModeBeforePrint !== 'print') {
+                toggleViewMode('print');
+            }
+            
+            // تشغيل الحفظ أو الطباعة
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+
+        // ==============================================
+        // مستمعو الأحداث لمزامنة قيم المدخلات للطباعة ومنع تداخل الكيبورد
+        // ==============================================
+        
+        // مزامنة القيمة المكتوبة مع السمة 'value' لضمان إخراجها في الطباعة والـ PDF بشكل صحيح
+        function syncInputValue(id) {
+            const inputEl = document.getElementById(id);
+            if (inputEl) {
+                inputEl.addEventListener('input', function(e) {
+                    this.setAttribute('value', e.target.value);
+                });
+            }
+        }
+
+        // تشغيل المنصة والوضع التفاعلي فور التحميل
+        window.onload = function() {
+            syncInputValue('student-name-input');
+            syncInputValue('student-id-input');
+            syncInputValue('student-section-input');
+
+            // تفعيل مستمع الأحداث لمنع الأسهم من تخطي الأسئلة أثناء الكتابة في الحقول والـ textareas
+            document.addEventListener('keydown', function(event) {
+                // إذا كان التركيز الحالي للمتصفح يقع داخل أي حقل إدخال أوtextarea، يتم إيقاف تشغيل ميزة الأسهم
+                if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+                    return; // السماح للمستخدم بالكتابة والتنقل داخل النص بحرية
+                }
+                
+                if (event.key === 'ArrowRight') {
+                    changeDigitalQuestion(-1); // تنقل لليمين (السابق)
+                } else if (event.key === 'ArrowLeft') {
+                    changeDigitalQuestion(1);  // تنقل لليسار (التالي)
+                }
+            });
+
+            renderDigitalQuestion();
+        };
+    </script>
+</body>
+</html>
